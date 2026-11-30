@@ -33,7 +33,8 @@ public class Main {
     }
 
     private static void runConsoleGame(QuestionProvider provider, ScoreManager scoreManager) {
-        ConsoleUserInterface consoleUi = new ConsoleUserInterface("Игрок_Консоль");
+        ConsoleUserInterface consoleUi = new ConsoleUserInterface();
+        consoleUi.initialize();
         QuizBot bot = new QuizBot(provider, scoreManager, consoleUi);
         bot.start();
         consoleUi.startListening(bot);

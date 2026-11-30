@@ -14,9 +14,9 @@ public class FakeProvider implements QuestionProvider {
     }
 
     @Override
-    public List<Question> getQuestionsByDifficulty(String difficulty) {
+    public List<Question> getQuestionsByDifficulty(Difficulty difficulty) {
         return questions.stream()
-                .filter(q -> q.getDifficulty().equalsIgnoreCase(difficulty))
+                .filter(q -> q.getDifficulty() == difficulty)
                 .collect(Collectors.toList());
     }
 }

@@ -25,7 +25,7 @@ public class TelegramLibraryUserInterface implements UserInterface {
     }
 
     @Override
-    public void sendMessageWithButtons(String message, List<String> buttonTexts, String callbackPrefix) {
+    public void sendMessageWithButtons(String message, List<String> buttonTexts, ActionType action, String context) {
         SendMessage sm = new SendMessage(String.valueOf(chatId), message);
         InlineKeyboardMarkup markup = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> rows = new ArrayList<>();
@@ -35,12 +35,17 @@ public class TelegramLibraryUserInterface implements UserInterface {
 
             // Формируем callbackData
             String cbData;
-            if (callbackPrefix.equals("DIFF")) {
-                cbData = "DIFF:" + getDiffName(buttonTexts.get(i));
-            } else if (callbackPrefix.equals("REMIND")) {
-                cbData = "REMIND:START";
-            } else {
-                cbData = callbackPrefix + ":" + i; // Например, ANS:0:1
+            switch (action) {
+                case DIFFICULTY:
+                    cbData = "DIFF:" + getDiffName(buttonTexts.get(i));
+                    break;
+                case REMIND:
+                    cbData = "REMIND:START";
+                    break;
+                case ANSWER:
+                default:
+                    cbData = "ANS:" + context + ":" + i; // Но откуда взять currentQuestionIndex?
+                    break;
             }
 
             btn.setCallbackData(cbData);

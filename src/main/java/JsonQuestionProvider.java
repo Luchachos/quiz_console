@@ -16,9 +16,9 @@ public class JsonQuestionProvider implements QuestionProvider {
     }
 
     @Override
-    public List<Question> getQuestionsByDifficulty(String difficulty) {
+    public List<Question> getQuestionsByDifficulty(Difficulty difficulty) {
         return getQuestions().stream()
-                .filter(q -> q.getDifficulty().equalsIgnoreCase(difficulty))
+                .filter(q -> q.getDifficulty() == difficulty) // Теперь просто сравниваем enum!
                 .collect(Collectors.toList());
     }
 }

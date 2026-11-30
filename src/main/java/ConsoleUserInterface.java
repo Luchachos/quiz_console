@@ -3,14 +3,28 @@ import java.util.Scanner;
 
 public class ConsoleUserInterface implements UserInterface {
     private final Scanner scanner = new Scanner(System.in);
-    private final String username;
+    private String username;
 
-    public ConsoleUserInterface(String username) { this.username = username; }
+    public ConsoleUserInterface() {
+    }
+
+    public void initialize() {
+        System.out.print("Введите ваше имя для таблицы рекордов (или нажмите Enter для системного): ");
+        String input = scanner.nextLine().trim();
+
+        if (input.isEmpty()) {
+            // Если ничего не ввели, берем имя из ОС
+            this.username = System.getProperty("user.name", "Гость");
+        } else {
+            this.username = input;
+        }
+        System.out.println("Привет, " + username + "!");
+    }
 
     @Override public void sendMessage(String message) { System.out.println(message); }
 
     @Override
-    public void sendMessageWithButtons(String message, List<String> buttonTexts, String callbackPrefix) {
+    public void sendMessageWithButtons(String message, List<String> buttonTexts, ActionType action, String context) {
         System.out.println(message);
         for (int i = 0; i < buttonTexts.size(); i++) {
             System.out.println((i + 1) + ") " + buttonTexts.get(i));

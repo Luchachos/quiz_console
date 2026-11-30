@@ -15,7 +15,7 @@ public class QuizBot {
     private int sessionScore = 0;
     private int attempts = 0;
     private String playerName;
-    private String difficulty;
+    private Difficulty difficulty;
 
     public QuizBot(QuestionProvider provider, ScoreManager scoreManager, UserInterface ui) {
         this.questionProvider = provider;
@@ -38,7 +38,7 @@ public class QuizBot {
 
     private void askDifficulty() {
         state = State.WAITING_FOR_DIFFICULTY;
-        ui.sendMessageWithButtons("Выбери уровень сложности, " + playerName + ":", List.of("Легкий", "Средний", "Сложный"), "DIFF");
+        ui.sendMessageWithButtons("Выбери уровень сложности, " + playerName + ":", List.of("Легкий", "Средний", "Сложный"), ActionType.DIFFICULTY, "");
     }
 
     public void handleInput(String text) {
@@ -70,15 +70,20 @@ public class QuizBot {
 
     public void handleCallback(String data) {
         if (data.startsWith("DIFF:")) {
-            difficulty = data.split(":")[1];
+            String diffStr = data.split(":")[1]; // "EASY", "MEDIUM" или "HARD"
+
+            difficulty = Difficulty.valueOf(diffStr);
+
             ui.sendMessage("Отлично! Сложность: " + difficulty + ". Поехали!");
             startGame();
-        } else if (data.startsWith("ANS:") && state == State.ANSWERING) {
+        }
+        else if (data.startsWith("ANS:") && state == State.ANSWERING) {
             String[] parts = data.split(":");
             int qId = Integer.parseInt(parts[1]);
             int answerIndex = Integer.parseInt(parts[2]);
             if (qId == currentQuestionIndex) processAnswer(answerIndex);
-        } else if (data.equals("REMIND:START")) {
+        }
+        else if (data.equals("REMIND:START")) {
             start();
         }
     }
@@ -102,7 +107,7 @@ public class QuizBot {
         attempts = 0;
         Question q = questions.get(currentQuestionIndex);
         String msg = "\nВопрос " + (currentQuestionIndex + 1) + "/" + questions.size() + "\n" + q.getText();
-        ui.sendMessageWithButtons(msg, q.getOptions(), "ANS:" + currentQuestionIndex);
+        ui.sendMessageWithButtons(msg, q.getOptions(), ActionType.ANSWER, String.valueOf(currentQuestionIndex));
     }
 
     private void handleTextAnswer(String text) {
